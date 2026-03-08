@@ -1,0 +1,55 @@
+<div style="font-family: sans-serif; max-width: 400px; padding: 20px; border: 1px solid #ddd; border-radius: 10px; background: #f9f9f9;">
+    <h3 style="color: #2c3e50; text-align: center;">2026 Buyback Tax Calculator</h3>
+    
+    <label>Buyback Price (per share):</label>
+    <input type="number" id="buybackPrice" style="width: 100%; margin: 10px 0; padding: 8px;" placeholder="e.g. 1200">
+    
+    <label>Purchase Price (per share):</label>
+    <input type="number" id="purchasePrice" style="width: 100%; margin: 10px 0; padding: 8px;" placeholder="e.g. 800">
+    
+    <label>Number of Shares Tendered:</label>
+    <input type="number" id="shares" style="width: 100%; margin: 10px 0; padding: 8px;" placeholder="e.g. 100">
+
+    <label>Holding Period:</label>
+    <select id="holdingPeriod" style="width: 100%; margin: 10px 0; padding: 8px;">
+        <option value="stcg">Less than 12 Months (STCG)</option>
+        <option value="ltcg">More than 12 Months (LTCG)</option>
+    </select>
+
+    <button onclick="calculateTax()" style="width: 100%; background: #27ae60; color: white; border: none; padding: 10px; cursor: pointer; border-radius: 5px; font-weight: bold;">Calculate My Tax</button>
+
+    <div id="result" style="margin-top: 20px; padding: 15px; background: #fff; border-radius: 5px; display: none; border-left: 5px solid #27ae60;">
+        <p id="totalGains" style="margin: 5px 0;"></p>
+        <p id="taxAmount" style="margin: 5px 0; font-weight: bold; color: #e74c3c;"></p>
+        <p id="savings" style="margin: 5px 0; color: #27ae60; font-size: 0.9em;"></p>
+    </div>
+</div>
+
+<script>
+function calculateTax() {
+    const buybackPrice = parseFloat(document.getElementById('buybackPrice').value);
+    const purchasePrice = parseFloat(document.getElementById('purchasePrice').value);
+    const shares = parseInt(document.getElementById('shares').value);
+    const period = document.getElementById('holdingPeriod').value;
+
+    const totalProceeds = buybackPrice * shares;
+    const totalCost = purchasePrice * shares;
+    const gain = totalProceeds - totalCost;
+    
+    let tax = 0;
+    let oldTax = totalProceeds * 0.30; // Approx 30% slab under old dividend rules
+
+    if (period === 'stcg') {
+        tax = gain * 0.20;
+    } else {
+        // LTCG 12.5% on gains above 1.25L (Simplified for calculator)
+        const taxableGain = Math.max(0, gain - 125000);
+        tax = taxableGain * 0.125;
+    }
+
+    document.getElementById('result').style.display = 'block';
+    document.getElementById('totalGains').innerText = "Total Capital Gain: ₹" + gain.toLocaleString();
+    document.getElementById('taxAmount').innerText = "Estimated Tax (2026 Rules): ₹" + tax.toLocaleString();
+    document.getElementById('savings').innerText = "You save approx ₹" + (oldTax - tax).toLocaleString() + " vs 2025 rules!";
+}
+</script>
